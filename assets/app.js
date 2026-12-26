@@ -2,6 +2,10 @@
   'use strict';
   var app = document.getElementById('app');
   var SITE = 'จับฉลากของขวัญ';
+  // Set only in the single-file build (tools/build-single.js): no server, so no phone registration.
+  var LOCAL = window.JC_LOCAL;
+  var HOME = LOCAL ? location.pathname.split('/').pop() : './';
+  function asset(name) { return window.JC_ASSETS ? window.JC_ASSETS[name] : 'assets/' + name + '?v=29'; }
   var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- state ---------- */
@@ -77,6 +81,7 @@
 
   /* ---------- server ---------- */
   function api(action, data) {
+    if (LOCAL) return LOCAL(action, data);
     return fetch('api.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Jabchalak': '1' },
@@ -97,7 +102,7 @@
       save();
       if (onSync) onSync();
     }).catch(function (e) {
-      if (e.status === 404 && !state.picks.length && state.first === null) { forgetRoom(state.code); location.href = './'; }
+      if (e.status === 404 && !state.picks.length && state.first === null) { forgetRoom(state.code); location.href = HOME; }
       throw e;
     });
   }
@@ -205,18 +210,18 @@
   function tag(gift) { return el('span', { class: 'tag t' + (gift % 5) }, gift); }
   function topBar() {
     return el('header', { class: 'top' },
-      el('a', { class: 'brand', href: './' }, SITE),
+      el('a', { class: 'brand', href: HOME }, SITE),
       el('span', { class: 'room-name' }, state.name || 'ห้อง ' + state.code));
   }
 
   /* ---------- home ---------- */
   function scene() {
-    var art = el('div', { class: 'art', 'aria-hidden': 'true' }, el('img', { class: 'ground', src: 'assets/gift-shadow.webp?v=28', alt: '' }));
+    var art = el('div', { class: 'art', 'aria-hidden': 'true' }, el('img', { class: 'ground', src: asset('gift-shadow.webp'), alt: '' }));
     ['ring-a', 'ball-a', 'ring-b', 'ball-b', 'ball-a'].forEach(function (name, i) {
-      art.append(el('img', { class: 'bit b' + i, src: 'assets/' + name + '.webp?v=28', alt: '' }));
+      art.append(el('img', { class: 'bit b' + i, src: asset(name + '.webp'), alt: '' }));
     });
     [0, 1, 2, 3].forEach(function (i) {
-      var hop = el('span', {}, el('img', { src: 'assets/gift-' + i + '.webp?v=28', alt: '' }));
+      var hop = el('span', {}, el('img', { src: asset('gift-' + i + '.webp'), alt: '' }));
       art.append(el('div', { class: 'g g' + i, onclick: function () {
         replay(hop, 'hop');
         burstFrom(hop, 16);
@@ -242,16 +247,16 @@
     var code = el('input', { maxlength: 5, placeholder: 'รหัสห้อง', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'รหัสห้อง' });
     var mine = rooms().map(loadRoom).filter(Boolean);
     function step(icon, title, text) {
-      return el('li', {}, el('img', { src: 'assets/step-' + icon + '.webp?v=28', alt: '', width: 420, height: 420, loading: 'lazy' }), el('h3', {}, icon + '. ' + title), el('p', {}, text));
+      return el('li', {}, el('img', { src: asset('step-' + icon + '.webp'), alt: '', width: 420, height: 420, loading: 'lazy' }), el('h3', {}, icon + '. ' + title), el('p', {}, text));
     }
     document.body.className = 'home';
     app.replaceChildren(
       garland(),
       el('div', { class: 'hero' },
         el('div', { class: 'pitch' },
-          el('p', { class: 'eyebrow' }, el('img', { src: 'assets/icon.png?v=28', alt: '', width: 30, height: 30 }), 'จับของขวัญงานเลี้ยง ปาร์ตี้ปีใหม่'),
+          el('p', { class: 'eyebrow' }, el('img', { src: asset('icon.png'), alt: '', width: 30, height: 30 }), 'จับของขวัญงานเลี้ยง ปาร์ตี้ปีใหม่'),
           el('h1', {}, letters('จับฉลาก'), letters('ของขวัญ', true)),
-          el('p', { class: 'lead' }, 'สร้างห้อง ให้ทุกคน', mark('สแกน QR', 1), ' ลงทะเบียนของขวัญ แล้ว', mark('จับต่อกันเป็นทอด ๆ', 0), ' ลุ้นสนุกไปด้วยกันบน', mark('จอเดียว', 2)),
+          el('p', { class: 'lead' }, 'สร้างห้อง ให้ทุกคน', LOCAL ? [mark('ใส่ชื่อ', 1), ' กับเบอร์ของขวัญ แล้ว'] : [mark('สแกน QR', 1), ' ลงทะเบียนของขวัญ แล้ว'], mark('จับต่อกันเป็นทอด ๆ', 0), ' ลุ้นสนุกไปด้วยกันบน', mark('จอเดียว', 2)),
           el('div', { class: 'start' }, el('form', { class: 'create', onsubmit: function (e) {
             e.preventDefault();
             button.disabled = true;
@@ -260,7 +265,7 @@
               location.href = '?r=' + r.code;
             }).catch(function (x) { button.disabled = false; fail(x); });
           } }, roomName, button),
-          el('form', { class: 'joinbar', onsubmit: function (e) {
+          !LOCAL && el('form', { class: 'joinbar', onsubmit: function (e) {
             e.preventDefault();
             location.href = '?c=' + encodeURIComponent(code.value.trim().toUpperCase());
           } }, el('span', {}, 'มีรหัสห้องแล้ว?'), code, el('button', { class: 'gold' }, 'ไปลงทะเบียน')))),
@@ -270,13 +275,13 @@
         el('ul', {}, mine.map(function (r) {
           return el('li', {}, el('a', { href: '?r=' + r.code },
             el('b', {}, r.name || 'ห้อง ' + r.code),
-            el('small', {}, 'รหัส ' + r.code + ' · ' + r.people.length + ' คน' + (r.picks.length ? ' · จับแล้ว ' + r.picks.length : ''))));
+            el('small', {}, (LOCAL ? '' : 'รหัส ' + r.code + ' · ') + r.people.length + ' คน' + (r.picks.length ? ' · จับแล้ว ' + r.picks.length : ''))));
         }))),
       el('section', { class: 'how' },
         el('h2', {}, 'เล่นง่ายใน 3 ขั้น'),
         el('ol', {},
           step('1', 'สร้างห้อง', ['ตั้งชื่อห้อง แล้วเปิดขึ้น', el('b', { class: 'c1' }, 'จอใหญ่'), 'ในงาน']),
-          step('2', 'ลงทะเบียน', ['สแกน QR ใส่ชื่อกับเบอร์ของขวัญ ', el('b', { class: 'c0' }, 'ชื่อและเบอร์ไม่ซ้ำกัน')]),
+          step('2', 'ลงทะเบียน', [LOCAL ? 'ใส่ชื่อกับเบอร์ของขวัญ ' : 'สแกน QR ใส่ชื่อกับเบอร์ของขวัญ ', el('b', { class: 'c0' }, 'ชื่อและเบอร์ไม่ซ้ำกัน')]),
           step('3', 'จับต่อกัน', ['ใครจับได้ใคร รับของขวัญคนนั้น แล้ว', el('b', { class: 'c2' }, 'คนนั้นจับต่อ')]))));
     reveal(Array.prototype.slice.call(app.querySelectorAll('.how li')));
     // Unlist rooms the server no longer has. Their data stays in this browser, so ?r=CODE still shows drawn results.
@@ -311,7 +316,7 @@
     var joinUrl = '', listSig = null, known = null;
 
     function update() {
-      var url = state.code ? (base || location.href.split(/[?#]/)[0].replace(/\/(index\.html)?$/, '')) + '/?c=' + state.code : '';
+      var url = !LOCAL && state.code ? (base || location.href.split(/[?#]/)[0].replace(/\/(index\.html)?$/, '')) + '/?c=' + state.code : '';
       if (url && url !== joinUrl) {
         joinUrl = url;
         qr.innerHTML = QR.svg(url); // markup generated locally from the URL
@@ -344,8 +349,8 @@
     app.replaceChildren(
       garland(),
       topBar(),
-      el('div', { class: 'register' },
-        el('section', { class: 'card invite' },
+      el('div', { class: LOCAL ? 'register solo' : 'register' },
+        !LOCAL && el('section', { class: 'card invite' },
             qr,
             el('div', {},
               el('h2', {}, mark('สแกน', 2), ' เพื่อลงทะเบียน'),
@@ -380,7 +385,7 @@
             count, list, start, few,
             el('button', { class: 'link', type: 'button', onclick: function () {
               if (!confirm('ลบห้องนี้ รวมรายชื่อและผลทั้งหมด?')) return;
-              var done = function () { forgetRoom(state.code); location.href = './'; };
+              var done = function () { forgetRoom(state.code); location.href = HOME; };
               hostApi('wipe').then(done, done);
             } }, 'ลบห้องนี้'))));
     update();
@@ -421,7 +426,7 @@
     function tally() { count.textContent = 'จับแล้ว ' + state.picks.length + ' จาก ' + state.people.length + ' คน'; }
     // Fetch every box up front, so a colour never appears half drawn.
     ['box-', 'front-', 'lid-'].forEach(function (part) {
-      for (var g = 0; g < 5; g++) new Image().src = 'assets/' + part + g + '.webp?v=28';
+      for (var g = 0; g < 5; g++) if (!LOCAL) new Image().src = 'assets/' + part + g + '.webp?v=29';
     });
     function paint(round) {
       var panel = stage.parentNode;
@@ -533,7 +538,7 @@
     app.replaceChildren(
       garland(),
       el('header', { class: 'top' },
-        el('a', { class: 'brand', href: './' }, state.name || SITE),
+        el('a', { class: 'brand', href: HOME }, state.name || SITE),
         el('div', { class: 'tools' },
           el('button', { class: 'ghost', type: 'button', onclick: function () { if (!rolling) register(); } }, 'ลงทะเบียน / รายชื่อ'),
           mute,
@@ -612,7 +617,7 @@
   if (params.get('c')) join(params.get('c').toUpperCase());
   else if (params.get('r')) {
     var found = loadRoom(params.get('r').toUpperCase());
-    if (!found) { location.replace('./'); return; }
+    if (!found) { location.replace(HOME); return; }
     state = found;
     if (state.started) draw(); else register();
   } else home();
