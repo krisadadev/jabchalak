@@ -149,3 +149,7 @@ location ~ /(data|lib)/ { deny all; }
 ---
 
 ฟอนต์บนหน้าเว็บโหลดจาก Google Fonts ถ้าเครื่องไม่มีอินเทอร์เน็ตจะใช้ฟอนต์ของเครื่องแทน
+
+## สัญญาอนุญาต
+
+[MIT License](LICENSE) © 2026 krisadadev

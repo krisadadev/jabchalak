@@ -211,12 +211,12 @@
 
   /* ---------- home ---------- */
   function scene() {
-    var art = el('div', { class: 'art', 'aria-hidden': 'true' }, el('img', { class: 'ground', src: 'assets/gift-shadow.webp?v=27', alt: '' }));
+    var art = el('div', { class: 'art', 'aria-hidden': 'true' }, el('img', { class: 'ground', src: 'assets/gift-shadow.webp?v=28', alt: '' }));
     ['ring-a', 'ball-a', 'ring-b', 'ball-b', 'ball-a'].forEach(function (name, i) {
-      art.append(el('img', { class: 'bit b' + i, src: 'assets/' + name + '.webp?v=27', alt: '' }));
+      art.append(el('img', { class: 'bit b' + i, src: 'assets/' + name + '.webp?v=28', alt: '' }));
     });
     [0, 1, 2, 3].forEach(function (i) {
-      var hop = el('span', {}, el('img', { src: 'assets/gift-' + i + '.webp?v=27', alt: '' }));
+      var hop = el('span', {}, el('img', { src: 'assets/gift-' + i + '.webp?v=28', alt: '' }));
       art.append(el('div', { class: 'g g' + i, onclick: function () {
         replay(hop, 'hop');
         burstFrom(hop, 16);
@@ -242,14 +242,14 @@
     var code = el('input', { maxlength: 5, placeholder: 'รหัสห้อง', autocapitalize: 'characters', autocomplete: 'off', 'aria-label': 'รหัสห้อง' });
     var mine = rooms().map(loadRoom).filter(Boolean);
     function step(icon, title, text) {
-      return el('li', {}, el('img', { src: 'assets/step-' + icon + '.webp?v=27', alt: '', width: 420, height: 420, loading: 'lazy' }), el('h3', {}, icon + '. ' + title), el('p', {}, text));
+      return el('li', {}, el('img', { src: 'assets/step-' + icon + '.webp?v=28', alt: '', width: 420, height: 420, loading: 'lazy' }), el('h3', {}, icon + '. ' + title), el('p', {}, text));
     }
     document.body.className = 'home';
     app.replaceChildren(
       garland(),
       el('div', { class: 'hero' },
         el('div', { class: 'pitch' },
-          el('p', { class: 'eyebrow' }, el('img', { src: 'assets/icon.png?v=27', alt: '', width: 30, height: 30 }), 'จับของขวัญงานเลี้ยง ปาร์ตี้ปีใหม่'),
+          el('p', { class: 'eyebrow' }, el('img', { src: 'assets/icon.png?v=28', alt: '', width: 30, height: 30 }), 'จับของขวัญงานเลี้ยง ปาร์ตี้ปีใหม่'),
           el('h1', {}, letters('จับฉลาก'), letters('ของขวัญ', true)),
           el('p', { class: 'lead' }, 'สร้างห้อง ให้ทุกคน', mark('สแกน QR', 1), ' ลงทะเบียนของขวัญ แล้ว', mark('จับต่อกันเป็นทอด ๆ', 0), ' ลุ้นสนุกไปด้วยกันบน', mark('จอเดียว', 2)),
           el('div', { class: 'start' }, el('form', { class: 'create', onsubmit: function (e) {
@@ -421,7 +421,7 @@
     function tally() { count.textContent = 'จับแล้ว ' + state.picks.length + ' จาก ' + state.people.length + ' คน'; }
     // Fetch every box up front, so a colour never appears half drawn.
     ['box-', 'front-', 'lid-'].forEach(function (part) {
-      for (var g = 0; g < 5; g++) new Image().src = 'assets/' + part + g + '.webp?v=27';
+      for (var g = 0; g < 5; g++) new Image().src = 'assets/' + part + g + '.webp?v=28';
     });
     function paint(round) {
       var panel = stage.parentNode;
